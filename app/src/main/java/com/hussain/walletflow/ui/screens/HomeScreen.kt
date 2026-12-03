@@ -44,6 +44,7 @@ import com.hussain.walletflow.data.Transaction
 import com.hussain.walletflow.data.TransactionCategories
 import com.hussain.walletflow.data.TransactionType
 import com.hussain.walletflow.data.UserPreferencesRepository
+import com.hussain.walletflow.ui.components.GroupSurface
 import com.hussain.walletflow.ui.theme.BalanceBlue
 import com.hussain.walletflow.ui.theme.ExpenseRed
 import com.hussain.walletflow.ui.theme.IncomeGreen
@@ -623,36 +624,42 @@ fun HomeScreen(
                                                                 }
                                                         }
 
-                                                        items(transactions, key = { it.id }) { transaction ->
-                                                                val runningBalance = runningBalances[transaction.id] ?: 0.0
-                                                                // Read isSelected from the SnapshotStateSet — fine-grained recompose
-                                                                val isSelected = selectedIds.contains(transaction.id)
-                                                                HomeTransactionItem(
-                                                                        transaction = transaction,
-                                                                        currencySymbol = currency.symbol,
-                                                                        runningBalance = runningBalance,
-                                                                        isSelectionMode = isSelectionMode,
-                                                                        isSelected = isSelected,
-                                                                        onClick = {
-                                                                                if (isSelectionMode) {
-                                                                                        if (isSelected) selectedIds.remove(transaction.id)
-                                                                                        else selectedIds.add(transaction.id)
-                                                                                } else {
-                                                                                        onEditTransaction(transaction.id)
+                                                        item(key = "group_$dayLabel") {
+                                                                GroupSurface(
+                                                                        count = transactions.size,
+                                                                        modifier = Modifier.padding(horizontal = 16.dp)
+                                                                ) { index, shape ->
+                                                                        val transaction = transactions[index]
+                                                                        val runningBalance = runningBalances[transaction.id] ?: 0.0
+                                                                        val isSelected = selectedIds.contains(transaction.id)
+                                                                        HomeTransactionItem(
+                                                                                transaction = transaction,
+                                                                                currencySymbol = currency.symbol,
+                                                                                runningBalance = runningBalance,
+                                                                                isSelectionMode = isSelectionMode,
+                                                                                isSelected = isSelected,
+                                                                                shape = shape,
+                                                                                onClick = {
+                                                                                        if (isSelectionMode) {
+                                                                                                if (isSelected) selectedIds.remove(transaction.id)
+                                                                                                else selectedIds.add(transaction.id)
+                                                                                        } else {
+                                                                                                onEditTransaction(transaction.id)
+                                                                                        }
+                                                                                },
+                                                                                onLongClick = {
+                                                                                        if (!isSelectionMode) {
+                                                                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                                                isSelectionMode = true
+                                                                                                selectedIds.add(transaction.id)
+                                                                                        }
                                                                                 }
-                                                                        },
-                                                                        onLongClick = {
-                                                                                if (!isSelectionMode) {
-                                                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                                                        isSelectionMode = true
-                                                                                        selectedIds.add(transaction.id)
-                                                                                }
-                                                                        }
-                                                                )
+                                                                        )
+                                                                }
                                                         }
 
                                                         item(key = "spacer_$dayLabel") {
-                                                                Spacer(modifier = Modifier.height(8.dp))
+                                                                Spacer(modifier = Modifier.height(12.dp))
                                                         }
                                                 }
                                         }
@@ -1346,7 +1353,9 @@ fun HomeTransactionItem(
         isSelectionMode: Boolean,
         isSelected: Boolean,
         onClick: () -> Unit,
-        onLongClick: () -> Unit
+        onLongClick: () -> Unit,
+        shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp),
+        modifier: Modifier = Modifier
 ) {
         val borderColor by animateColorAsState(
                 targetValue = if (isSelected) MaterialTheme.colorScheme.primary
@@ -1369,16 +1378,15 @@ fun HomeTransactionItem(
         }
 
         Card(
-                modifier = Modifier
+                modifier = modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
                         .then(
-                                if (isSelected) Modifier.border(2.dp, borderColor, RoundedCornerShape(20.dp))
+                                if (isSelected) Modifier.border(2.dp, borderColor, shape)
                                 else Modifier
                         )
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(shape)
                         .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-                shape = RoundedCornerShape(20.dp),
+                shape = shape,
                 colors = CardDefaults.cardColors(
                         containerColor = if (isSelected)
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)

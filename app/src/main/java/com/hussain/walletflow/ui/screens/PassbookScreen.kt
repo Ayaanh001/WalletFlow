@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import com.hussain.walletflow.ui.components.GroupSurface
 import com.hussain.walletflow.data.CurrencyData
 import com.hussain.walletflow.data.Transaction
 import com.hussain.walletflow.data.TransactionType
@@ -317,35 +318,41 @@ fun PassbookScreen(
                                                         }
                                                 }
 
-                                                items(dayTransactions, key = { it.id }) { transaction ->
-                                                        val isSelected = selectedIds.contains(transaction.id)
-                                                        TransactionCard(
-                                                                transaction    = transaction,
-                                                                currencySymbol = currency.symbol,
-                                                                isSelected     = isSelected,
-                                                                isSelectionMode = isSelectionMode,
-                                                                onClick = {
-                                                                        if (isSelectionMode) {
-                                                                                if (isSelected) selectedIds.remove(transaction.id)
-                                                                                else            selectedIds.add(transaction.id)
-                                                                        } else {
-                                                                                onEditTransaction(transaction.id)
-                                                                        }
-                                                                },
-                                                                onLongClick = {
-                                                                        if (!isSelectionMode) {
-                                                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                                                isSelectionMode = true
-                                                                                selectedIds.add(transaction.id)
-                                                                        }
-                                                                },
-                                                                onAddToMonthly = {
-                                                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                                        if (deleteFromPassbook) viewModel.addToMonthly(transaction.id)
-                                                                        else viewModel.addToMonthlyKeepOriginal(transaction.id)
-                                                                },
+                                                item(key = "group_$dateLabel") {
+                                                        GroupSurface(
+                                                                count = dayTransactions.size,
                                                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                                                        )
+                                                        ) { index, shape ->
+                                                                val transaction = dayTransactions[index]
+                                                                val isSelected = selectedIds.contains(transaction.id)
+                                                                TransactionCard(
+                                                                        transaction     = transaction,
+                                                                        currencySymbol  = currency.symbol,
+                                                                        isSelected      = isSelected,
+                                                                        isSelectionMode = isSelectionMode,
+                                                                        shape           = shape,
+                                                                        onClick = {
+                                                                                if (isSelectionMode) {
+                                                                                        if (isSelected) selectedIds.remove(transaction.id)
+                                                                                        else            selectedIds.add(transaction.id)
+                                                                                } else {
+                                                                                        onEditTransaction(transaction.id)
+                                                                                }
+                                                                        },
+                                                                        onLongClick = {
+                                                                                if (!isSelectionMode) {
+                                                                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                                        isSelectionMode = true
+                                                                                        selectedIds.add(transaction.id)
+                                                                                }
+                                                                        },
+                                                                        onAddToMonthly = {
+                                                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                                if (deleteFromPassbook) viewModel.addToMonthly(transaction.id)
+                                                                                else viewModel.addToMonthlyKeepOriginal(transaction.id)
+                                                                        }
+                                                                )
+                                                        }
                                                 }
                                         }
                                 }
@@ -668,7 +675,8 @@ fun TransactionCard(
         onClick: () -> Unit,
         onLongClick: () -> Unit,
         onAddToMonthly: () -> Unit,
-        modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+        shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp)
 ) {
         val timeFormat = remember { SimpleDateFormat("hh:mm a", Locale.getDefault()) }
         val timeText   = remember(transaction.date)   { timeFormat.format(Date(transaction.date)) }
@@ -696,12 +704,12 @@ fun TransactionCard(
                 modifier = modifier
                         .fillMaxWidth()
                         .then(
-                                if (isSelected) Modifier.border(2.dp, borderColor, RoundedCornerShape(20.dp))
+                                if (isSelected) Modifier.border(2.dp, borderColor, shape)
                                 else Modifier
                         )
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(shape)
                         .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-                shape  = RoundedCornerShape(20.dp),
+                shape  = shape,
                 colors = CardDefaults.cardColors(
                         containerColor = if (isSelected)
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)

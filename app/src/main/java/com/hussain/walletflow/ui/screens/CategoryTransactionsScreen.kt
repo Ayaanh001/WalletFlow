@@ -29,6 +29,7 @@ import com.hussain.walletflow.data.CurrencyData
 import com.hussain.walletflow.data.Transaction
 import com.hussain.walletflow.data.TransactionType
 import com.hussain.walletflow.data.UserPreferencesRepository
+import com.hussain.walletflow.ui.components.GroupSurface
 import com.hussain.walletflow.ui.theme.ExpenseRed
 import com.hussain.walletflow.ui.theme.IncomeGreen
 import com.hussain.walletflow.utils.FormatUtils
@@ -315,22 +316,25 @@ fun CategoryTransactionsScreen(
                         }
                     }
 
-                    transactions.forEach { transaction ->
-                        item(key = "tx_${transaction.id}") {
+                    item(key = "grp_$dayLabel") {
+                        GroupSurface(
+                            count = transactions.size,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        ) { index, shape ->
+                            val transaction = transactions[index]
                             CategoryTransactionItem(
                                 transaction = transaction,
-                                // In payment method mode show the category chip instead;
-                                // in category mode show the payment method chip as before.
                                 highlightPaymentMethod = !filterByPaymentMethod,
                                 accentColor = headerColor,
                                 currencySymbol = currency.symbol,
                                 timeFmt = timeFmt,
+                                shape = shape,
                                 onClick = { onEditTransaction(transaction.id) }
                             )
                         }
                     }
 
-                    item(key = "spc_$dayLabel") { Spacer(modifier = Modifier.height(6.dp)) }
+                    item(key = "spc_$dayLabel") { Spacer(modifier = Modifier.height(10.dp)) }
                 }
             }
         }
@@ -364,7 +368,9 @@ private fun CategoryTransactionItem(
     accentColor: Color,
     currencySymbol: String,
     timeFmt: SimpleDateFormat,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(18.dp),
+    modifier: Modifier = Modifier
 ) {
     val displayText = remember(transaction.originalSms, transaction.remark) {
         if (transaction.originalSms.isNotEmpty() && transaction.originalSms != "Manual entry")
@@ -375,12 +381,11 @@ private fun CategoryTransactionItem(
     val amountColor = if (transaction.type == TransactionType.EXPENSE) ExpenseRed else IncomeGreen
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(shape)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )

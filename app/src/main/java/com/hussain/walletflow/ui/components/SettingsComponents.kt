@@ -20,37 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-@Composable
-fun GroupSurface(
-    count: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable (index: Int, shape: RoundedCornerShape) -> Unit
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        for (i in 0 until count) {
-            val shape = when {
-                count == 1 -> RoundedCornerShape(24.dp)
-                i == 0 -> RoundedCornerShape(
-                    topStart = 24.dp,
-                    topEnd = 24.dp,
-                    bottomStart = 4.dp,
-                    bottomEnd = 4.dp
-                )
-                i == count - 1 -> RoundedCornerShape(
-                    topStart = 4.dp,
-                    topEnd = 4.dp,
-                    bottomStart = 24.dp,
-                    bottomEnd = 24.dp
-                )
-                else -> RoundedCornerShape(4.dp)
-            }
-            content(i, shape)
-        }
-    }
-}
+
 
 @Composable
 fun SettingTile(
