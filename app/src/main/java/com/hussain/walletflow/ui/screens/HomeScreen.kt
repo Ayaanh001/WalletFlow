@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -112,7 +113,7 @@ fun HomeScreen(
         val haptic = LocalHapticFeedback.current
         val context = LocalContext.current
 
-        // Preferences â€” create once per composition, not on every recomposition
+        // Preferences — create once per composition, not on every recomposition
         val prefsRepository = remember { UserPreferencesRepository(context) }
         val userName by prefsRepository.nameFlow.collectAsState(initial = "")
         val selectedCurrency by prefsRepository.currencyFlow.collectAsState(
@@ -132,7 +133,7 @@ fun HomeScreen(
         LaunchedEffect(hideBalance) { if (!hideBalance) balanceRevealed = false }
         LaunchedEffect(hideIncome)  { if (!hideIncome)  incomeRevealed  = false }
 
-        // â”€â”€ Selection state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Selection state ──────────────────────────────────────────────────────
         var isSelectionMode by remember { mutableStateOf(false) }
         // Use a SnapshotStateSet so Compose only recomposes items whose selection changed
         val selectedIds = remember { mutableStateSetOf<Long>() }
@@ -149,10 +150,10 @@ fun HomeScreen(
                 isSelectionMode = false
         }
 
-        // â”€â”€ Month / year picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Month / year picker ──────────────────────────────────────────────────
         val now = remember { Calendar.getInstance() }
-        var selectedYear by remember { mutableIntStateOf(now.get(Calendar.YEAR)) }
-        var selectedMonthIndex by remember { mutableIntStateOf(now.get(Calendar.MONTH)) }
+        val selectedYear by viewModel.selectedYear.collectAsState()
+        val selectedMonthIndex by viewModel.selectedMonthIndex.collectAsState()
         var showMonthPicker by remember { mutableStateOf(false) }
         val currentYear = remember { now.get(Calendar.YEAR) }
 
@@ -187,8 +188,8 @@ fun HomeScreen(
                         SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(cal.time)
         }
 
-        // â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        // monthlyTransactions is a StateFlow â€” collectAsState() never re-subscribes
+        // ── Data ─────────────────────────────────────────────────────────────────
+        // monthlyTransactions is a StateFlow — collectAsState() never re-subscribes
         val monthlyTransactions by viewModel.monthlyTransactions.collectAsState()
 
         val monthlyStats by viewModel.getMonthlyStats(startOfMonth, endOfMonth)
@@ -196,13 +197,13 @@ fun HomeScreen(
         val (totalIncome, totalExpense) = monthlyStats
         val balance = totalIncome - totalExpense
 
-        // Date formatters â€” expensive to create; share across recompositions
+        // Date formatters — expensive to create; share across recompositions
         val dateFormat = remember { SimpleDateFormat("yyyyMMdd", Locale.getDefault()) }
         val dayLabelFormat = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
         val dayLabelNoYearFormat = remember { SimpleDateFormat("MMM dd", Locale.getDefault()) }
         val dayOfWeekFormat = remember { SimpleDateFormat("EEEE", Locale.getDefault()) }
 
-        // Group transactions â€” only recomputes when the list or month window changes
+        // Group transactions — only recomputes when the list or month window changes
         val groupedTransactions = remember(monthlyTransactions, startOfMonth, endOfMonth) {
                 val curYear = Calendar.getInstance().get(Calendar.YEAR)
                 monthlyTransactions
@@ -222,7 +223,7 @@ fun HomeScreen(
                         }
         }
 
-        // Running balances â€” sorted ascending so cumulative sum is correct
+        // Running balances — sorted ascending so cumulative sum is correct
         val runningBalances = remember(monthlyTransactions, startOfMonth, endOfMonth) {
                 var cumulative = 0.0
                 monthlyTransactions
@@ -234,7 +235,7 @@ fun HomeScreen(
                         }
         }
 
-        // â”€â”€ Bulk-edit sheet state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Bulk-edit sheet state ────────────────────────────────────────────────
         var showBulkEditSheet by remember { mutableStateOf(false) }
         var showBulkDatePicker by remember { mutableStateOf(false) }
         var showBulkTimePicker by remember { mutableStateOf(false) }
@@ -242,14 +243,14 @@ fun HomeScreen(
 
         var bulkEditReopenStep by remember { mutableIntStateOf(0) }
 
-        // â”€â”€ Custom items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Custom items ─────────────────────────────────────────────────────────
         val customItemsRepo = remember { CustomItemsRepository(context) }
         val customCategories by customItemsRepo.customCategoriesFlow.collectAsState(initial = emptyList())
         val customPaymentMethods by customItemsRepo.customPaymentMethodsFlow.collectAsState(initial = emptyList())
         registerCustomCategories(customCategories)
         registerCustomPaymentMethods(customPaymentMethods)
 
-        // â”€â”€ Create-new overlays (state lifted here so they render ABOVE ModalBottomSheet popup) â”€â”€
+        // ── Create-new overlays (state lifted here so they render ABOVE ModalBottomSheet popup) ──
         var showNewCategoryFromSheet by remember { mutableStateOf(false) }
         var showNewPaymentFromSheet  by remember { mutableStateOf(false) }
         var newCategoryIsIncome      by remember { mutableStateOf(false) }
@@ -269,7 +270,7 @@ fun HomeScreen(
                 TransactionCategories.PAYMENT_METHODS + customPaymentMethods.map { it.name }
         }
 
-        // â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── UI ───────────────────────────────────────────────────────────────────
         Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
 
@@ -278,8 +279,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                         .fillMaxWidth()
                                         .statusBarsPadding(),
-                                color = MaterialTheme.colorScheme.surface,
-                                shadowElevation = if (listState.firstVisibleItemIndex > 0) 4.dp else 0.dp
+                                color = MaterialTheme.colorScheme.surface
                         ) {
                                 Crossfade(targetState = isSelectionMode, label = "topBarFade") { selection ->
 
@@ -675,8 +675,7 @@ fun HomeScreen(
                                         currentYear = currentYear,
                                         currentMonth = now.get(Calendar.MONTH),
                                         onMonthSelected = { year, month ->
-                                                selectedYear = year
-                                                selectedMonthIndex = month
+                                                viewModel.setSelectedMonth(year, month)
                                                 showMonthPicker = false
                                         },
                                         onDismiss = { showMonthPicker = false }
@@ -724,7 +723,7 @@ fun HomeScreen(
                         }
                 } // end Column
 
-                // â”€â”€ Create-new overlays â€” rendered outside Column so they appear above ModalBottomSheet â”€â”€
+                // ── Create-new overlays — rendered outside Column so they appear above ModalBottomSheet ──
                 if (showNewCategoryFromSheet) {
                         CreateCustomItemScreen(
                                 isCategory = true,
@@ -1251,86 +1250,228 @@ fun MonthPickerDialog(
         currentYear: Int,
         currentMonth: Int,
         onMonthSelected: (year: Int, month: Int) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        title: String = "Select Month"
 ) {
         var pickerYear by remember { mutableIntStateOf(selectedYear) }
         val monthNames = remember {
                 val cal = Calendar.getInstance()
                 (0..11).map { m ->
                         cal.set(Calendar.MONTH, m)
-                        SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.time)
+                        SimpleDateFormat("MMM", Locale.getDefault()).format(cal.time)
                 }
         }
 
+        val haptic = LocalHapticFeedback.current
+
         AlertDialog(
                 onDismissRequest = onDismiss,
+                shape = RoundedCornerShape(32.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp,
                 title = {
-                        Row(
+                        Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                                IconButton(onClick = { pickerYear-- }) {
-                                        Icon(Icons.Default.ChevronLeft, contentDescription = "Previous year")
+                                // Title Header with Icon & Badge
+                                Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                        Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                                Box(
+                                                        modifier = Modifier
+                                                                .size(42.dp)
+                                                                .clip(CircleShape)
+                                                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                                        contentAlignment = Alignment.Center
+                                                ) {
+                                                        Icon(
+                                                                painter = painterResource(R.drawable.calendar_month),
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.primary,
+                                                                modifier = Modifier.size(22.dp)
+                                                        )
+                                                }
+                                                Column {
+                                                        Text(
+                                                                text = title,
+                                                                style = MaterialTheme.typography.titleMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                        Text(
+                                                                text = "Choose target period",
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                }
+                                        }
+
+                                        Box(
+                                                modifier = Modifier.alpha(if (pickerYear != currentYear) 1f else 0f)
+                                        ) {
+                                                Surface(
+                                                        onClick = {
+                                                                if (pickerYear != currentYear) {
+                                                                        pickerYear = currentYear
+                                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                }
+                                                        },
+                                                        enabled = pickerYear != currentYear,
+                                                        shape = RoundedCornerShape(50),
+                                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                                                ) {
+                                                        Text(
+                                                                text = "$currentYear",
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                        )
+                                                }
+                                        }
                                 }
-                                Text(
-                                        text = pickerYear.toString(),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center
-                                )
-                                IconButton(onClick = { pickerYear++ }) {
-                                        Icon(Icons.Default.ChevronRight, contentDescription = "Next year")
+
+                                // Unified Year Pill Control
+                                Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLowest
+                                ) {
+                                        Row(
+                                                modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                                IconButton(
+                                                        onClick = {
+                                                                pickerYear--
+                                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                        },
+                                                        modifier = Modifier.size(36.dp)
+                                                ) {
+                                                        Icon(
+                                                                Icons.Default.ChevronLeft,
+                                                                contentDescription = "Previous year",
+                                                                tint = MaterialTheme.colorScheme.onSurface,
+                                                                modifier = Modifier.size(20.dp)
+                                                        )
+                                                }
+
+                                                Text(
+                                                        text = pickerYear.toString(),
+                                                        style = MaterialTheme.typography.titleLarge,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = MaterialTheme.colorScheme.primary,
+                                                        textAlign = TextAlign.Center
+                                                )
+
+                                                IconButton(
+                                                        onClick = {
+                                                                pickerYear++
+                                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                        },
+                                                        modifier = Modifier.size(36.dp)
+                                                ) {
+                                                        Icon(
+                                                                Icons.Default.ChevronRight,
+                                                                contentDescription = "Next year",
+                                                                tint = MaterialTheme.colorScheme.onSurface,
+                                                                modifier = Modifier.size(20.dp)
+                                                        )
+                                                }
+                                        }
                                 }
                         }
                 },
                 text = {
                         var dragAccumulator by remember { mutableFloatStateOf(0f) }
                         Column(
-                                modifier = Modifier.pointerInput(Unit) {
-                                        detectHorizontalDragGestures(
-                                                onDragStart = { dragAccumulator = 0f },
-                                                onHorizontalDrag = { _, delta -> dragAccumulator += delta },
-                                                onDragEnd = {
-                                                        if (dragAccumulator > 100f) pickerYear--
-                                                        else if (dragAccumulator < -100f) pickerYear++
-                                                        dragAccumulator = 0f
-                                                }
-                                        )
-                                },
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier
+                                        .fillMaxWidth()
+                                        .pointerInput(Unit) {
+                                                detectHorizontalDragGestures(
+                                                        onDragStart = { dragAccumulator = 0f },
+                                                        onHorizontalDrag = { _, delta -> dragAccumulator += delta },
+                                                        onDragEnd = {
+                                                                if (dragAccumulator > 80f) {
+                                                                        pickerYear--
+                                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                } else if (dragAccumulator < -80f) {
+                                                                        pickerYear++
+                                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                }
+                                                                dragAccumulator = 0f
+                                                        }
+                                                )
+                                        },
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                                for (row in 0..3) {
+                                GroupSurface(
+                                        count = 4,
+                                        modifier = Modifier.fillMaxWidth()
+                                ) { rowIndex, rowShape ->
                                         Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
                                         ) {
-                                                for (col in 0..2) {
-                                                        val monthIndex = row * 3 + col
+                                                for (colIndex in 0..2) {
+                                                        val monthIndex = rowIndex * 3 + colIndex
                                                         val isSelected = pickerYear == selectedYear && monthIndex == selectedMonth
                                                         val isCurrent = pickerYear == currentYear && monthIndex == currentMonth
-                                                        val bgColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                                                        val textColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                                        else MaterialTheme.colorScheme.onSurface
-                                                        val borderMod = if (isCurrent && !isSelected)
-                                                                Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
-                                                        else Modifier
+
+                                                        val defaultCorner = androidx.compose.foundation.shape.CornerSize(8.dp)
+                                                        val gridShape = RoundedCornerShape(
+                                                                topStart = if (colIndex == 0) rowShape.topStart else defaultCorner,
+                                                                topEnd = if (colIndex == 2) rowShape.topEnd else defaultCorner,
+                                                                bottomStart = if (colIndex == 0) rowShape.bottomStart else defaultCorner,
+                                                                bottomEnd = if (colIndex == 2) rowShape.bottomEnd else defaultCorner
+                                                        )
+                                                        val cellShape = if (isSelected) CircleShape else gridShape
+
+                                                        val bgColor = when {
+                                                                isSelected -> MaterialTheme.colorScheme.primary
+                                                                isCurrent -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                                                else -> MaterialTheme.colorScheme.surfaceContainerLowest
+                                                        }
+
+                                                        val textColor = when {
+                                                                isSelected -> MaterialTheme.colorScheme.onPrimary
+                                                                isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
+                                                                else -> MaterialTheme.colorScheme.onSurface
+                                                        }
+
+                                                        val borderMod = if (isCurrent && !isSelected) {
+                                                                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cellShape)
+                                                        } else Modifier
 
                                                         Surface(
-                                                                onClick = { onMonthSelected(pickerYear, monthIndex) },
-                                                                modifier = Modifier.weight(1f).then(borderMod),
-                                                                shape = RoundedCornerShape(12.dp),
+                                                                onClick = {
+                                                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                                        onMonthSelected(pickerYear, monthIndex)
+                                                                },
+                                                                modifier = Modifier
+                                                                        .weight(1f)
+                                                                        .then(borderMod),
+                                                                shape = cellShape,
                                                                 color = bgColor
                                                         ) {
                                                                 Box(
                                                                         contentAlignment = Alignment.Center,
-                                                                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
+                                                                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 4.dp)
                                                                 ) {
                                                                         Text(
                                                                                 text = monthNames[monthIndex],
                                                                                 style = MaterialTheme.typography.bodyMedium,
-                                                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                                                                fontWeight = if (isSelected || isCurrent) FontWeight.Bold else FontWeight.Medium,
                                                                                 color = textColor,
                                                                                 maxLines = 1,
                                                                                 textAlign = TextAlign.Center
@@ -1342,8 +1483,54 @@ fun MonthPickerDialog(
                                 }
                         }
                 },
-                confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+                confirmButton = {
+                        Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                        ) {
+                                TextButton(
+                                        onClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                onMonthSelected(currentYear, currentMonth)
+                                        }
+                                ) {
+                                        Icon(
+                                                Icons.Default.Today,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                                "This Month",
+                                                fontWeight = FontWeight.SemiBold
+                                        )
+                                }
+
+                                FilledTonalButton(
+                                        onClick = onDismiss,
+                                        shape = RoundedCornerShape(50)
+                                ) {
+                                        Text("Close", fontWeight = FontWeight.SemiBold)
+                                }
+                        }
+                }
         )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+fun MonthPickerDialogPreview() {
+        MaterialTheme {
+                MonthPickerDialog(
+                        selectedYear = 2025,
+                        selectedMonth = 4,
+                        currentYear = 2025,
+                        currentMonth = 4,
+                        onMonthSelected = { _, _ -> },
+                        onDismiss = {}
+                )
+        }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1443,7 +1630,6 @@ fun HomeTransactionItem(
 
                                                 // Bank chip
                                                 if (hasBank) {
-
                                                         val bankLabel = remember(
                                                                 transaction.bankName,
                                                                 transaction.accountLastFour,
@@ -1451,12 +1637,10 @@ fun HomeTransactionItem(
                                                         ) {
                                                                 when (transaction.instrumentType) {
                                                                         "CARD" ->
-                                                                                "${transaction.bankName} â€¢ Card ${transaction.accountLastFour}"
-
-
+                                                                                "${transaction.bankName} • Card ${transaction.accountLastFour}"
                                                                         else ->
                                                                                 if (transaction.accountLastFour.isNotEmpty())
-                                                                                        "${transaction.bankName} â€¢ A/C ${transaction.accountLastFour}"
+                                                                                        "${transaction.bankName} • A/C ${transaction.accountLastFour}"
                                                                                 else
                                                                                         transaction.bankName
                                                                 }

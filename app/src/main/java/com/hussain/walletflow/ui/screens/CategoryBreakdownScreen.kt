@@ -106,9 +106,12 @@ fun CategoryBreakdownScreen(
     }
 
     // ── Month state ───────────────────────────────────────────────────────────
+    LaunchedEffect(initialYear, initialMonth) {
+        viewModel.setSelectedMonth(initialYear, initialMonth)
+    }
     val now = remember { Calendar.getInstance() }
-    var selectedYear by remember { mutableIntStateOf(initialYear) }
-    var selectedMonthIndex by remember { mutableIntStateOf(initialMonth) }
+    val selectedYear by viewModel.selectedYear.collectAsState()
+    val selectedMonthIndex by viewModel.selectedMonthIndex.collectAsState()
     var showMonthPicker by remember { mutableStateOf(false) }
     val currentYear = remember { now.get(Calendar.YEAR) }
 
@@ -447,8 +450,7 @@ fun CategoryBreakdownScreen(
             currentYear = currentYear,
             currentMonth = now.get(Calendar.MONTH),
             onMonthSelected = { year, month ->
-                selectedYear = year
-                selectedMonthIndex = month
+                viewModel.setSelectedMonth(year, month)
                 showMonthPicker = false
             },
             onDismiss = { showMonthPicker = false }

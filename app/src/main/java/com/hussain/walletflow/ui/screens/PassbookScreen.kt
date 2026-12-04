@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.*
@@ -83,7 +84,7 @@ fun PassbookScreen(
         var selectedFilter     by remember { mutableStateOf(PassbookFilter()) }
         var selectedMonth      by remember { mutableStateOf<String?>(null) } // null = "All"
 
-        // â”€â”€ Month labels derived from passbook transactions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Month labels derived from passbook transactions ───────────────────
         val monthLabelFormat = remember { SimpleDateFormat("MMM yy",  Locale.getDefault()) }
         val monthSortFormat  = remember { SimpleDateFormat("yyyyMM",  Locale.getDefault()) }
 
@@ -95,7 +96,7 @@ fun PassbookScreen(
                         .map { it.second }
         }
 
-        // â”€â”€ Filtered list (filter sheet + month selector both applied) â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Filtered list (filter sheet + month selector both applied) ────────
         val filteredTransactions by remember(transactions, selectedFilter, selectedMonth) {
                 derivedStateOf {
                         var list = transactions
@@ -129,7 +130,7 @@ fun PassbookScreen(
                 }
         }
 
-        // â”€â”€ Account chips â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Account chips ─────────────────────────────────────────────────────
         val accounts = remember(transactions) {
                 val uniqueAccounts = transactions
                         .distinctBy { it.accountLastFour + it.bankName + it.instrumentType }
@@ -137,7 +138,7 @@ fun PassbookScreen(
                                 AccountChip(
                                         id    = "${txn.bankName}_${txn.accountLastFour}",
                                         label = if (txn.accountLastFour.isNotEmpty())
-                                                "${txn.bankName} â€¢â€¢${txn.accountLastFour}"
+                                                "${txn.bankName} ••${txn.accountLastFour}"
                                         else txn.bankName,
                                         icon  = if (txn.instrumentType == "CARD") Icons.Default.CreditCard
                                         else Icons.Default.AccountBalance
@@ -181,7 +182,7 @@ fun PassbookScreen(
                         }
         }
 
-        // â”€â”€ SMS permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── SMS permissions ───────────────────────────────────────────────────
         val smsPermissions = rememberMultiplePermissionsState(
                 permissions = listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
         )
@@ -204,7 +205,7 @@ fun PassbookScreen(
 
         val surfaceColor = MaterialTheme.colorScheme.surface
 
-        // â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── UI ────────────────────────────────────────────────────────────────
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
 
                 if (isSelectionMode) {
@@ -238,7 +239,7 @@ fun PassbookScreen(
                                 }
                         )
 
-                        // â”€â”€ Month selector OR custom date range card â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                        // ── Month selector OR custom date range card ─────────
                         val hasDateRange = selectedFilter.dateRangeLabel != null
                         if (hasDateRange) {
                                 CustomDateRangeBadge(
@@ -270,7 +271,7 @@ fun PassbookScreen(
                                         verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                         Icon(
-                                                Icons.Filled.ReceiptLong,
+                                                Icons.AutoMirrored.Filled.ReceiptLong,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(64.dp),
                                                 tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
@@ -417,7 +418,7 @@ fun PassbookScreen(
                 }
         }
 
-        // â”€â”€ Dialogs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Dialogs ───────────────────────────────────────────────────────────
         if (showFilterDialog) {
                 FilterBottomSheet(
                         currentFilter = selectedFilter,
@@ -447,10 +448,10 @@ fun PassbookScreen(
         }
 }
 
-// â”€â”€ Custom date range badge â€” replaces month chips when a range is set â”€â”€â”€â”€â”€â”€â”€
+// ── Custom date range badge — replaces month chips when a range is set ───────
 @Composable
 fun CustomDateRangeBadge(
-        label: String,      // e.g. "14 Mar â€“ 18 Mar"
+        label: String,      // e.g. "14 Mar – 18 Mar"
         onClear: () -> Unit,
         onTap: () -> Unit
 ) {
@@ -501,11 +502,11 @@ fun CustomDateRangeBadge(
         }
 }
 
-// â”€â”€ Month selector row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Month selector row ────────────────────────────────────────────────────────
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MonthSelectorRow(
-        availableMonths: List<String>,  // e.g. ["Mar 25", "Feb 25", â€¦] newest first
+        availableMonths: List<String>,  // e.g. ["Mar 25", "Feb 25", …] newest first
         selectedMonth: String?,         // null = "All"
         onMonthSelected: (String?) -> Unit
 ) {
@@ -552,7 +553,7 @@ fun MonthSelectorRow(
         }
 }
 
-// â”€â”€ Sub-composables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Sub-composables ───────────────────────────────────────────────────────────
 
 @Composable
 fun SelectionHeader(
@@ -686,9 +687,9 @@ fun TransactionCard(
         val amountText = remember(transaction.amount) { FormatUtils.formatIndianAmount(transaction.amount) }
         val bankLabel  = remember(transaction.bankName, transaction.accountLastFour, transaction.instrumentType) {
                 when (transaction.instrumentType) {
-                        "CARD" -> "${transaction.bankName} â€¢ Card ${transaction.accountLastFour}"
+                        "CARD" -> "${transaction.bankName} • Card ${transaction.accountLastFour}"
                         else   -> if (transaction.accountLastFour.isNotEmpty())
-                                "${transaction.bankName} â€¢ A/C ${transaction.accountLastFour}"
+                                "${transaction.bankName} • A/C ${transaction.accountLastFour}"
                         else transaction.bankName
                 }
         }
@@ -746,18 +747,37 @@ fun TransactionCard(
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.primary)
-                                                Text("â€¢", style = MaterialTheme.typography.labelMedium,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
 
-                                        Icon(Icons.Default.AccountBalance, null,
-                                                Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                                        Text(bankLabel, style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                        val hasBank = transaction.bankName.isNotEmpty() && !transaction.bankName.equals("Imported", ignoreCase = true)
+                                        val showImported = transaction.isImportedTransaction && showImportedTag
+
+                                        if (hasBank) {
+                                                if (showCategory) {
+                                                        Text("•", style = MaterialTheme.typography.labelMedium,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                                Icon(if (transaction.instrumentType == "CARD") Icons.Default.CreditCard else Icons.Default.AccountBalance, null,
+                                                        Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                                                Text(bankLabel, style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                        }
+
+                                        if (showImported) {
+                                                if (showCategory || hasBank) {
+                                                        Text("•", style = MaterialTheme.typography.labelMedium,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
+                                                Icon(Icons.Default.FileDownload, null,
+                                                        Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
+                                                Text("Imported", style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.tertiary)
+                                        }
 
                                         if (transaction.paymentMethod.isNotEmpty()) {
-                                                Text("â€¢", style = MaterialTheme.typography.labelMedium,
+                                                Text("•", style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Icon(getPaymentIcon(transaction.paymentMethod), null,
                                                         Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
@@ -835,67 +855,13 @@ fun CopyToMonthDialog(
         onMonthSelected: (year: Int, month: Int) -> Unit,
         onDismiss: () -> Unit
 ) {
-        var pickerYear by remember { mutableIntStateOf(currentYear) }
-        val monthNames = remember {
-                val cal = Calendar.getInstance()
-                (0..11).map { m ->
-                        cal.set(Calendar.MONTH, m)
-                        SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.time)
-                }
-        }
-
-        AlertDialog(
-                onDismissRequest = onDismiss,
-                title = {
-                        Column {
-                                Text("Copy to Month", style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(8.dp))
-                                Row(modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment     = Alignment.CenterVertically) {
-                                        IconButton(onClick = { pickerYear-- }) {
-                                                Icon(Icons.Default.ChevronLeft, "Previous year")
-                                        }
-                                        Text(pickerYear.toString(),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                textAlign  = TextAlign.Center)
-                                        IconButton(onClick = { pickerYear++ }) {
-                                                Icon(Icons.Default.ChevronRight, "Next year")
-                                        }
-                                }
-                        }
-                },
-                text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                for (row in 0..3) {
-                                        Row(modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                for (col in 0..2) {
-                                                        val monthIndex = row * 3 + col
-                                                        val isCurrent  = pickerYear == currentYear && monthIndex == currentMonth
-                                                        Surface(
-                                                                onClick   = { onMonthSelected(pickerYear, monthIndex) },
-                                                                modifier  = Modifier.weight(1f),
-                                                                shape     = RoundedCornerShape(12.dp),
-                                                                color     = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-                                                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                                                        ) {
-                                                                Box(contentAlignment = Alignment.Center,
-                                                                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)) {
-                                                                        Text(monthNames[monthIndex],
-                                                                                style      = MaterialTheme.typography.bodyMedium,
-                                                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                                                                                textAlign  = TextAlign.Center,
-                                                                                maxLines   = 1)
-                                                                }
-                                                        }
-                                                }
-                                        }
-                                }
-                        }
-                },
-                confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        MonthPickerDialog(
+                selectedYear = currentYear,
+                selectedMonth = currentMonth,
+                currentYear = currentYear,
+                currentMonth = currentMonth,
+                onMonthSelected = onMonthSelected,
+                onDismiss = onDismiss,
+                title = "Copy to Month"
         )
 }
