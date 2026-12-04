@@ -112,7 +112,7 @@ fun HomeScreen(
         val haptic = LocalHapticFeedback.current
         val context = LocalContext.current
 
-        // Preferences — create once per composition, not on every recomposition
+        // Preferences â€” create once per composition, not on every recomposition
         val prefsRepository = remember { UserPreferencesRepository(context) }
         val userName by prefsRepository.nameFlow.collectAsState(initial = "")
         val selectedCurrency by prefsRepository.currencyFlow.collectAsState(
@@ -124,6 +124,7 @@ fun HomeScreen(
         }
         val hideBalance by prefsRepository.hideBalanceFlow.collectAsState(initial = false)
         val hideIncome  by prefsRepository.hideIncomeFlow.collectAsState(initial = false)
+        val showImportedTag by prefsRepository.showImportedTagFlow.collectAsState(initial = true)
         // Tap-to-reveal: track whether the value is temporarily shown
         var balanceRevealed by remember { mutableStateOf(false) }
         var incomeRevealed  by remember { mutableStateOf(false) }
@@ -131,7 +132,7 @@ fun HomeScreen(
         LaunchedEffect(hideBalance) { if (!hideBalance) balanceRevealed = false }
         LaunchedEffect(hideIncome)  { if (!hideIncome)  incomeRevealed  = false }
 
-        // ── Selection state ──────────────────────────────────────────────────────
+        // â”€â”€ Selection state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         var isSelectionMode by remember { mutableStateOf(false) }
         // Use a SnapshotStateSet so Compose only recomposes items whose selection changed
         val selectedIds = remember { mutableStateSetOf<Long>() }
@@ -148,7 +149,7 @@ fun HomeScreen(
                 isSelectionMode = false
         }
 
-        // ── Month / year picker ──────────────────────────────────────────────────
+        // â”€â”€ Month / year picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         val now = remember { Calendar.getInstance() }
         var selectedYear by remember { mutableIntStateOf(now.get(Calendar.YEAR)) }
         var selectedMonthIndex by remember { mutableIntStateOf(now.get(Calendar.MONTH)) }
@@ -186,8 +187,8 @@ fun HomeScreen(
                         SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(cal.time)
         }
 
-        // ── Data ─────────────────────────────────────────────────────────────────
-        // monthlyTransactions is a StateFlow — collectAsState() never re-subscribes
+        // â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // monthlyTransactions is a StateFlow â€” collectAsState() never re-subscribes
         val monthlyTransactions by viewModel.monthlyTransactions.collectAsState()
 
         val monthlyStats by viewModel.getMonthlyStats(startOfMonth, endOfMonth)
@@ -195,13 +196,13 @@ fun HomeScreen(
         val (totalIncome, totalExpense) = monthlyStats
         val balance = totalIncome - totalExpense
 
-        // Date formatters — expensive to create; share across recompositions
+        // Date formatters â€” expensive to create; share across recompositions
         val dateFormat = remember { SimpleDateFormat("yyyyMMdd", Locale.getDefault()) }
         val dayLabelFormat = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
         val dayLabelNoYearFormat = remember { SimpleDateFormat("MMM dd", Locale.getDefault()) }
         val dayOfWeekFormat = remember { SimpleDateFormat("EEEE", Locale.getDefault()) }
 
-        // Group transactions — only recomputes when the list or month window changes
+        // Group transactions â€” only recomputes when the list or month window changes
         val groupedTransactions = remember(monthlyTransactions, startOfMonth, endOfMonth) {
                 val curYear = Calendar.getInstance().get(Calendar.YEAR)
                 monthlyTransactions
@@ -221,7 +222,7 @@ fun HomeScreen(
                         }
         }
 
-        // Running balances — sorted ascending so cumulative sum is correct
+        // Running balances â€” sorted ascending so cumulative sum is correct
         val runningBalances = remember(monthlyTransactions, startOfMonth, endOfMonth) {
                 var cumulative = 0.0
                 monthlyTransactions
@@ -233,7 +234,7 @@ fun HomeScreen(
                         }
         }
 
-        // ── Bulk-edit sheet state ────────────────────────────────────────────────
+        // â”€â”€ Bulk-edit sheet state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         var showBulkEditSheet by remember { mutableStateOf(false) }
         var showBulkDatePicker by remember { mutableStateOf(false) }
         var showBulkTimePicker by remember { mutableStateOf(false) }
@@ -241,14 +242,14 @@ fun HomeScreen(
 
         var bulkEditReopenStep by remember { mutableIntStateOf(0) }
 
-        // ── Custom items ─────────────────────────────────────────────────────────
+        // â”€â”€ Custom items â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         val customItemsRepo = remember { CustomItemsRepository(context) }
         val customCategories by customItemsRepo.customCategoriesFlow.collectAsState(initial = emptyList())
         val customPaymentMethods by customItemsRepo.customPaymentMethodsFlow.collectAsState(initial = emptyList())
         registerCustomCategories(customCategories)
         registerCustomPaymentMethods(customPaymentMethods)
 
-        // ── Create-new overlays (state lifted here so they render ABOVE ModalBottomSheet popup) ──
+        // â”€â”€ Create-new overlays (state lifted here so they render ABOVE ModalBottomSheet popup) â”€â”€
         var showNewCategoryFromSheet by remember { mutableStateOf(false) }
         var showNewPaymentFromSheet  by remember { mutableStateOf(false) }
         var newCategoryIsIncome      by remember { mutableStateOf(false) }
@@ -268,7 +269,7 @@ fun HomeScreen(
                 TransactionCategories.PAYMENT_METHODS + customPaymentMethods.map { it.name }
         }
 
-        // ── UI ───────────────────────────────────────────────────────────────────
+        // â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
 
@@ -638,6 +639,7 @@ fun HomeScreen(
                                                                                 runningBalance = runningBalance,
                                                                                 isSelectionMode = isSelectionMode,
                                                                                 isSelected = isSelected,
+                                                                                showImportedTag = showImportedTag,
                                                                                 shape = shape,
                                                                                 onClick = {
                                                                                         if (isSelectionMode) {
@@ -722,7 +724,7 @@ fun HomeScreen(
                         }
                 } // end Column
 
-                // ── Create-new overlays — rendered outside Column so they appear above ModalBottomSheet ──
+                // â”€â”€ Create-new overlays â€” rendered outside Column so they appear above ModalBottomSheet â”€â”€
                 if (showNewCategoryFromSheet) {
                         CreateCustomItemScreen(
                                 isCategory = true,
@@ -1354,6 +1356,7 @@ fun HomeTransactionItem(
         isSelected: Boolean,
         onClick: () -> Unit,
         onLongClick: () -> Unit,
+        showImportedTag: Boolean = true,
         shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp),
         modifier: Modifier = Modifier
 ) {
@@ -1435,9 +1438,11 @@ fun HomeTransactionItem(
                                                         }
                                                 }
 
+                                                val hasBank = transaction.bankName.isNotEmpty() && !transaction.bankName.equals("Imported", ignoreCase = true)
+                                                val showImported = transaction.isImportedTransaction && showImportedTag
+
                                                 // Bank chip
-// Bank / Instrument chip
-                                                if (transaction.bankName.isNotEmpty()) {
+                                                if (hasBank) {
 
                                                         val bankLabel = remember(
                                                                 transaction.bankName,
@@ -1446,12 +1451,12 @@ fun HomeTransactionItem(
                                                         ) {
                                                                 when (transaction.instrumentType) {
                                                                         "CARD" ->
-                                                                                "${transaction.bankName} • Card ${transaction.accountLastFour}"
+                                                                                "${transaction.bankName} â€¢ Card ${transaction.accountLastFour}"
 
 
                                                                         else ->
                                                                                 if (transaction.accountLastFour.isNotEmpty())
-                                                                                        "${transaction.bankName} • A/C ${transaction.accountLastFour}"
+                                                                                        "${transaction.bankName} â€¢ A/C ${transaction.accountLastFour}"
                                                                                 else
                                                                                         transaction.bankName
                                                                 }
@@ -1481,6 +1486,31 @@ fun HomeTransactionItem(
                                                                         style = MaterialTheme.typography.labelMedium,
                                                                         fontWeight = FontWeight.SemiBold,
                                                                         color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                                )
+                                                        }
+                                                }
+
+                                                // Imported chip
+                                                if (showImported) {
+                                                        Row(
+                                                                modifier = Modifier
+                                                                        .clip(RoundedCornerShape(13.dp))
+                                                                        .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f))
+                                                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                        ) {
+                                                                Icon(
+                                                                        Icons.Default.FileDownload,
+                                                                        contentDescription = null,
+                                                                        modifier = Modifier.size(14.dp),
+                                                                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                                                )
+                                                                Text(
+                                                                        text = "Imported",
+                                                                        style = MaterialTheme.typography.labelMedium,
+                                                                        fontWeight = FontWeight.SemiBold,
+                                                                        color = MaterialTheme.colorScheme.onTertiaryContainer
                                                                 )
                                                         }
                                                 }

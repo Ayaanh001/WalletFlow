@@ -146,12 +146,18 @@ fun SettingsScreen(
                 scope = scope
             )
 
+            val showImportedTag by prefsRepository.showImportedTagFlow.collectAsState(initial = true)
+
             SettingsPreferencesSection(
                 selectedCurrency = selectedCurrency,
                 onCurrencyClick = { showCurrencyDialog = true },
                 deleteFromPassbook = deleteFromPassbook,
                 onDeleteFromPassbookChange = {
                     scope.launch { prefsRepository.updateDeleteFromPassbook(it) }
+                },
+                showImportedTag = showImportedTag,
+                onShowImportedTagChange = {
+                    scope.launch { prefsRepository.updateShowImportedTag(it) }
                 }
             )
 

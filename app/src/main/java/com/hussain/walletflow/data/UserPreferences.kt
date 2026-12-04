@@ -24,6 +24,7 @@ class UserPreferencesRepository(private val context: Context) {
         val HIDE_BALANCE_KEY = booleanPreferencesKey("hide_balance")
         val HIDE_INCOME_KEY  = booleanPreferencesKey("hide_income")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
+        val SHOW_IMPORTED_TAG_KEY = booleanPreferencesKey("show_imported_tag")
         const val DEFAULT_CURRENCY = "INR"
     }
 
@@ -84,6 +85,13 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun updateHideIncome(hide: Boolean) {
         context.dataStore.edit { it[HIDE_INCOME_KEY] = hide }
+    }
+
+    val showImportedTagFlow: Flow<Boolean> =
+        context.dataStore.data.map { it[SHOW_IMPORTED_TAG_KEY] ?: true }
+
+    suspend fun updateShowImportedTag(show: Boolean) {
+        context.dataStore.edit { it[SHOW_IMPORTED_TAG_KEY] = show }
     }
 }
 

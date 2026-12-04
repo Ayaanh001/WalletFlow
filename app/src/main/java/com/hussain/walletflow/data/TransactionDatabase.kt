@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Transaction::class], version = 3, exportSchema = false)
+@Database(entities = [Transaction::class], version = 4, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class TransactionDatabase : RoomDatabase() {
 
@@ -33,6 +33,13 @@ abstract class TransactionDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN isImported INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE transactions SET isImported = 1 WHERE bankName = 'Imported'")
+            }
+        }
+
         fun getDatabase(context: Context): TransactionDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -40,7 +47,7 @@ abstract class TransactionDatabase : RoomDatabase() {
                     TransactionDatabase::class.java,
                     "transaction_database"
                 )
-                    .addMigrations(MIGRATION_2_3)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
                     // Keep destructive as last-resort fallback only
                     .fallbackToDestructiveMigrationFrom(1)
                     .build()

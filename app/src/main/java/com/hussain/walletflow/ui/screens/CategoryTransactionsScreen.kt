@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -59,6 +60,7 @@ fun CategoryTransactionsScreen(
     val selectedCurrency by prefsRepo.currencyFlow.collectAsState(
         initial = UserPreferencesRepository.DEFAULT_CURRENCY
     )
+    val showImportedTag by prefsRepo.showImportedTagFlow.collectAsState(initial = true)
     val currency = remember(selectedCurrency) {
         CurrencyData.currencies.find { it.code == selectedCurrency }
             ?: CurrencyData.currencies.first()
@@ -67,9 +69,12 @@ fun CategoryTransactionsScreen(
     fun fmt(v: Double) = FormatUtils.formatIndianAmount(v)
 
     // ── Month state ───────────────────────────────────────────────────────────
+    LaunchedEffect(initialYear, initialMonth) {
+        viewModel.setSelectedMonth(initialYear, initialMonth)
+    }
     val now = remember { Calendar.getInstance() }
-    var selectedYear by remember { mutableIntStateOf(initialYear) }
-    var selectedMonthIndex by remember { mutableIntStateOf(initialMonth) }
+    val selectedYear by viewModel.selectedYear.collectAsState()
+    val selectedMonthIndex by viewModel.selectedMonthIndex.collectAsState()
     var showMonthPicker by remember { mutableStateOf(false) }
     val currentYear = remember { now.get(Calendar.YEAR) }
 
@@ -328,6 +333,7 @@ fun CategoryTransactionsScreen(
                                 accentColor = headerColor,
                                 currencySymbol = currency.symbol,
                                 timeFmt = timeFmt,
+                                showImportedTag = showImportedTag,
                                 shape = shape,
                                 onClick = { onEditTransaction(transaction.id) }
                             )
@@ -347,8 +353,7 @@ fun CategoryTransactionsScreen(
             currentYear = currentYear,
             currentMonth = now.get(Calendar.MONTH),
             onMonthSelected = { year, month ->
-                selectedYear = year
-                selectedMonthIndex = month
+                viewModel.setSelectedMonth(year, month)
                 showMonthPicker = false
             },
             onDismiss = { showMonthPicker = false }
@@ -369,6 +374,7 @@ private fun CategoryTransactionItem(
     currencySymbol: String,
     timeFmt: SimpleDateFormat,
     onClick: () -> Unit,
+    showImportedTag: Boolean = true,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(18.dp),
     modifier: Modifier = Modifier
 ) {
@@ -393,10 +399,12 @@ private fun CategoryTransactionItem(
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
 
             // ── Top chip row ──────────────────────────────────────────────────
+            val hasBank = transaction.bankName.isNotEmpty() && !transaction.bankName.equals("Imported", ignoreCase = true)
+            val showImported = transaction.isImportedTransaction && showImportedTag
             val showTopChips = if (highlightPaymentMethod)
-                transaction.paymentMethod.isNotEmpty() || transaction.bankName.isNotEmpty()
+                transaction.paymentMethod.isNotEmpty() || hasBank || showImported
             else
-                transaction.category.isNotEmpty()
+                transaction.category.isNotEmpty() || hasBank || showImported
 
             if (showTopChips) {
                 FlowRow(
@@ -425,7 +433,7 @@ private fun CategoryTransactionItem(
                         }
 
                         // ── Bank chip ─────────────────────────────────────────
-                        if (transaction.bankName.isNotEmpty()) {
+                        if (hasBank) {
                             val bankLabel = when (transaction.instrumentType) {
                                 "CARD" -> "${transaction.bankName} • Card ${transaction.accountLastFour}"
                                 else   -> if (transaction.accountLastFour.isNotEmpty())
@@ -447,6 +455,26 @@ private fun CategoryTransactionItem(
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Text(text = bankLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+
+                        // ── Imported chip ──────────────────────────────────────
+                        if (showImported) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f))
+                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    Icons.Filled.FileDownload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                                Text(text = "Imported", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onTertiaryContainer)
                             }
                         }
                     } else {
@@ -468,7 +496,7 @@ private fun CategoryTransactionItem(
                         }
 
                         // Also show bank chip if available
-                        if (transaction.bankName.isNotEmpty()) {
+                        if (hasBank) {
                             val bankLabel = when (transaction.instrumentType) {
                                 "CARD" -> "${transaction.bankName} • Card ${transaction.accountLastFour}"
                                 else   -> if (transaction.accountLastFour.isNotEmpty())
@@ -490,6 +518,26 @@ private fun CategoryTransactionItem(
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Text(text = bankLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+
+                        // Also show imported chip if available
+                        if (showImported) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f))
+                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    Icons.Filled.FileDownload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                                Text(text = "Imported", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onTertiaryContainer)
                             }
                         }
                     }

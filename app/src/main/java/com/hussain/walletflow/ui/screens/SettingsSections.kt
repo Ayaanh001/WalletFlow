@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -437,10 +438,12 @@ fun SettingsPreferencesSection(
     selectedCurrency: String,
     onCurrencyClick: () -> Unit,
     deleteFromPassbook: Boolean,
-    onDeleteFromPassbookChange: (Boolean) -> Unit
+    onDeleteFromPassbookChange: (Boolean) -> Unit,
+    showImportedTag: Boolean,
+    onShowImportedTagChange: (Boolean) -> Unit
 ) {
     SettingsSectionHeader("Preferences", Modifier.padding(top = 4.dp))
-    GroupSurface(count = 2) { index, shape ->
+    GroupSurface(count = 3) { index, shape ->
         when (index) {
             0 -> ClickableTile(
                 title = "Set currency",
@@ -478,6 +481,16 @@ fun SettingsPreferencesSection(
                 shape = shape,
                 icon = Icons.Default.Delete,
                 iconColor = androidx.compose.ui.graphics.Color(0xFFEA4335) // Red
+            )
+            2 -> SettingTile(
+                title = "Show Imported tag",
+                subtitle = if (showImportedTag) "Display 'Imported' badge on imported transactions"
+                else "Hide 'Imported' badge on transactions",
+                checked = showImportedTag,
+                onCheckedChange = onShowImportedTagChange,
+                shape = shape,
+                icon = Icons.Default.FileDownload,
+                iconColor = MaterialTheme.colorScheme.tertiary
             )
         }
     }

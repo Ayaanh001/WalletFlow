@@ -43,6 +43,21 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
                 initialValue = emptyList()
             )
 
+    // ── Selected month / year state ──────────────────────────────────────────
+    // Retains selected month/year across screen navigations during the app session.
+    // Resets to current month/year when the app process is restarted.
+    private val initialCalendar = Calendar.getInstance()
+    private val _selectedYear = MutableStateFlow(initialCalendar.get(Calendar.YEAR))
+    val selectedYear: StateFlow<Int> = _selectedYear.asStateFlow()
+
+    private val _selectedMonthIndex = MutableStateFlow(initialCalendar.get(Calendar.MONTH))
+    val selectedMonthIndex: StateFlow<Int> = _selectedMonthIndex.asStateFlow()
+
+    fun setSelectedMonth(year: Int, monthIndex: Int) {
+        _selectedYear.value = year
+        _selectedMonthIndex.value = monthIndex
+    }
+
     // ── Initial-scan gate ────────────────────────────────────────────────────
     // Lives in the ViewModel so it survives recomposition and tab switches.
     // PassbookScreen checks this before triggering the auto-scan so the scan
@@ -225,6 +240,7 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
                             originalSms = "",
                             paymentMethod = parsed.paymentMethod,
                             isAddedToMonthly = true,
+                            isImported = true,
                             createdAt = System.currentTimeMillis()
                         )
                     )

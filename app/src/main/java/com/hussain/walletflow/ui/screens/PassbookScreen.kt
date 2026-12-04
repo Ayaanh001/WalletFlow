@@ -69,6 +69,7 @@ fun PassbookScreen(
                 initial = UserPreferencesRepository.DEFAULT_CURRENCY
         )
         val deleteFromPassbook by prefsRepository.deleteFromPassbookFlow.collectAsState(initial = true)
+        val showImportedTag by prefsRepository.showImportedTagFlow.collectAsState(initial = true)
 
         val currency = remember(selectedCurrency) {
                 CurrencyData.currencies.find { it.code == selectedCurrency }
@@ -82,7 +83,7 @@ fun PassbookScreen(
         var selectedFilter     by remember { mutableStateOf(PassbookFilter()) }
         var selectedMonth      by remember { mutableStateOf<String?>(null) } // null = "All"
 
-        // ── Month labels derived from passbook transactions ───────────────────
+        // â”€â”€ Month labels derived from passbook transactions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         val monthLabelFormat = remember { SimpleDateFormat("MMM yy",  Locale.getDefault()) }
         val monthSortFormat  = remember { SimpleDateFormat("yyyyMM",  Locale.getDefault()) }
 
@@ -94,7 +95,7 @@ fun PassbookScreen(
                         .map { it.second }
         }
 
-        // ── Filtered list (filter sheet + month selector both applied) ────────
+        // â”€â”€ Filtered list (filter sheet + month selector both applied) â”€â”€â”€â”€â”€â”€â”€â”€
         val filteredTransactions by remember(transactions, selectedFilter, selectedMonth) {
                 derivedStateOf {
                         var list = transactions
@@ -128,7 +129,7 @@ fun PassbookScreen(
                 }
         }
 
-        // ── Account chips ─────────────────────────────────────────────────────
+        // â”€â”€ Account chips â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         val accounts = remember(transactions) {
                 val uniqueAccounts = transactions
                         .distinctBy { it.accountLastFour + it.bankName + it.instrumentType }
@@ -136,7 +137,7 @@ fun PassbookScreen(
                                 AccountChip(
                                         id    = "${txn.bankName}_${txn.accountLastFour}",
                                         label = if (txn.accountLastFour.isNotEmpty())
-                                                "${txn.bankName} ••${txn.accountLastFour}"
+                                                "${txn.bankName} â€¢â€¢${txn.accountLastFour}"
                                         else txn.bankName,
                                         icon  = if (txn.instrumentType == "CARD") Icons.Default.CreditCard
                                         else Icons.Default.AccountBalance
@@ -180,7 +181,7 @@ fun PassbookScreen(
                         }
         }
 
-        // ── SMS permissions ───────────────────────────────────────────────────
+        // â”€â”€ SMS permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         val smsPermissions = rememberMultiplePermissionsState(
                 permissions = listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
         )
@@ -203,7 +204,7 @@ fun PassbookScreen(
 
         val surfaceColor = MaterialTheme.colorScheme.surface
 
-        // ── UI ────────────────────────────────────────────────────────────────
+        // â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
 
                 if (isSelectionMode) {
@@ -237,7 +238,7 @@ fun PassbookScreen(
                                 }
                         )
 
-                        // ── Month selector OR custom date range card ─────────
+                        // â”€â”€ Month selector OR custom date range card â”€â”€â”€â”€â”€â”€â”€â”€â”€
                         val hasDateRange = selectedFilter.dateRangeLabel != null
                         if (hasDateRange) {
                                 CustomDateRangeBadge(
@@ -330,6 +331,7 @@ fun PassbookScreen(
                                                                         currencySymbol  = currency.symbol,
                                                                         isSelected      = isSelected,
                                                                         isSelectionMode = isSelectionMode,
+                                                                        showImportedTag = showImportedTag,
                                                                         shape           = shape,
                                                                         onClick = {
                                                                                 if (isSelectionMode) {
@@ -415,7 +417,7 @@ fun PassbookScreen(
                 }
         }
 
-        // ── Dialogs ───────────────────────────────────────────────────────────
+        // â”€â”€ Dialogs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         if (showFilterDialog) {
                 FilterBottomSheet(
                         currentFilter = selectedFilter,
@@ -445,10 +447,10 @@ fun PassbookScreen(
         }
 }
 
-// ── Custom date range badge — replaces month chips when a range is set ───────
+// â”€â”€ Custom date range badge â€” replaces month chips when a range is set â”€â”€â”€â”€â”€â”€â”€
 @Composable
 fun CustomDateRangeBadge(
-        label: String,      // e.g. "14 Mar – 18 Mar"
+        label: String,      // e.g. "14 Mar â€“ 18 Mar"
         onClear: () -> Unit,
         onTap: () -> Unit
 ) {
@@ -499,11 +501,11 @@ fun CustomDateRangeBadge(
         }
 }
 
-// ── Month selector row ────────────────────────────────────────────────────────
+// â”€â”€ Month selector row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MonthSelectorRow(
-        availableMonths: List<String>,  // e.g. ["Mar 25", "Feb 25", …] newest first
+        availableMonths: List<String>,  // e.g. ["Mar 25", "Feb 25", â€¦] newest first
         selectedMonth: String?,         // null = "All"
         onMonthSelected: (String?) -> Unit
 ) {
@@ -550,7 +552,7 @@ fun MonthSelectorRow(
         }
 }
 
-// ── Sub-composables ───────────────────────────────────────────────────────────
+// â”€â”€ Sub-composables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @Composable
 fun SelectionHeader(
@@ -675,6 +677,7 @@ fun TransactionCard(
         onClick: () -> Unit,
         onLongClick: () -> Unit,
         onAddToMonthly: () -> Unit,
+        showImportedTag: Boolean = true,
         modifier: Modifier = Modifier,
         shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp)
 ) {
@@ -683,9 +686,9 @@ fun TransactionCard(
         val amountText = remember(transaction.amount) { FormatUtils.formatIndianAmount(transaction.amount) }
         val bankLabel  = remember(transaction.bankName, transaction.accountLastFour, transaction.instrumentType) {
                 when (transaction.instrumentType) {
-                        "CARD" -> "${transaction.bankName} • Card ${transaction.accountLastFour}"
+                        "CARD" -> "${transaction.bankName} â€¢ Card ${transaction.accountLastFour}"
                         else   -> if (transaction.accountLastFour.isNotEmpty())
-                                "${transaction.bankName} • A/C ${transaction.accountLastFour}"
+                                "${transaction.bankName} â€¢ A/C ${transaction.accountLastFour}"
                         else transaction.bankName
                 }
         }
@@ -743,7 +746,7 @@ fun TransactionCard(
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.primary)
-                                                Text("•", style = MaterialTheme.typography.labelMedium,
+                                                Text("â€¢", style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
 
@@ -754,7 +757,7 @@ fun TransactionCard(
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer)
 
                                         if (transaction.paymentMethod.isNotEmpty()) {
-                                                Text("•", style = MaterialTheme.typography.labelMedium,
+                                                Text("â€¢", style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Icon(getPaymentIcon(transaction.paymentMethod), null,
                                                         Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)

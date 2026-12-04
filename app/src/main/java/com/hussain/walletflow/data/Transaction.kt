@@ -1,5 +1,6 @@
 package com.hussain.walletflow.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -27,8 +28,12 @@ data class Transaction(
         val originalSms: String,
         val paymentMethod: String = "",
         val isAddedToMonthly: Boolean = false,
+        @ColumnInfo(defaultValue = "0") val isImported: Boolean = false,
         val createdAt: Long = System.currentTimeMillis()
-)
+) {
+        val isImportedTransaction: Boolean
+                get() = isImported || bankName.equals("Imported", ignoreCase = true)
+}
 
 enum class TransactionType { INCOME, EXPENSE, UNKNOWN }
 
